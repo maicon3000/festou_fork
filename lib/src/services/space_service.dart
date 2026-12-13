@@ -3,6 +3,7 @@ import 'dart:developer';
 import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:festou/src/services/favorite_space_helper.dart';
 import 'package:festou/src/services/storage_service.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:festou/src/core/exceptions/repository_exception.dart';
@@ -180,19 +181,6 @@ class SpaceService {
       if (querySnapshot.docs.length == 1) {
         final userDocument = querySnapshot.docs.first;
 
-        // Atualiza o documento do usuário
-        if (isFavorited) {
-          await userDocument.reference.update({
-            'spaces_favorite': FieldValue.arrayUnion([spaceId]),
-          });
-          log('sucesso! - add -  $spaceId');
-        } else {
-          await userDocument.reference.update({
-            'spaces_favorite': FieldValue.arrayRemove([spaceId]),
-          });
-          log('sucesso! - removed -  $spaceId');
-        }
-
         // Busca o documento do espaço pelo space_id
         QuerySnapshot spaceSnapshot = await spacesCollection
             .where('space_id', isEqualTo: spaceId)
@@ -200,24 +188,20 @@ class SpaceService {
             .limit(1)
             .get();
 
-        if (spaceSnapshot.docs.isNotEmpty) {
-          final spaceDocument = spaceSnapshot.docs.first;
-
-          // Atualiza o campo num_likes no documento do espaço
-          if (isFavorited) {
-            await spaceDocument.reference.update({
-              'num_likes': FieldValue.increment(1),
-            });
-          } else {
-            await spaceDocument.reference.update({
-              'num_likes': FieldValue.increment(-1),
-            });
-          }
-        } else {
+        if (spaceSnapshot.docs.isEmpty) {
           log('Nenhum documento do espaço foi encontrado.');
           throw RepositoryException(
               message: 'Espaço não encontrado no banco de dados');
         }
+
+        // Atualiza favoritos do usuário e num_likes numa transação, só
+        // contando a curtida se o estado realmente mudou.
+        await setSpaceFavorite(
+          userRef: userDocument.reference,
+          spaceRef: spaceSnapshot.docs.first.reference,
+          spaceId: spaceId,
+          favorite: isFavorited,
+        );
       } else {
         log('Nenhum documento de usuário foi encontrado, ou mais de 1 foi encontrado.');
 

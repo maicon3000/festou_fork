@@ -219,10 +219,15 @@ class SpacesByTypeVm extends ChangeNotifier {
 
       await Future.delayed(const Duration(seconds: 2)); // Simulação de atraso
 
-      final List<SpaceModel> newSpaces = querySnapshot.docs.map((doc) {
+      // Usa os favoritos do usuário para o coração vir marcado corretamente
+      final userSpacesFavorite = await getUserFavoriteSpaces();
+      final List<SpaceModel> newSpaces =
+          await Future.wait(querySnapshot.docs.map((doc) {
         log("📌 Convertendo documento para SpaceModel: ${doc.id}");
-        return SpaceModel.fromMap(doc.data() as Map<String, dynamic>);
-      }).toList();
+        final isFavorited =
+            userSpacesFavorite?.contains(doc['space_id']) ?? false;
+        return mapSpaceDocumentToModel(doc, isFavorited);
+      }));
 
       // **🔹 Pegamos o último DocumentSnapshot corretamente**
       final DocumentSnapshot? lastDoc = getLastDocument(querySnapshot);
