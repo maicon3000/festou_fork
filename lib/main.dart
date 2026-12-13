@@ -26,6 +26,7 @@ import 'package:festou/src/features/show%20spaces/my%20space%20mvvm/my_spaces_pa
 import 'package:festou/src/features/space%20card/widgets/new_card_info.dart';
 import 'package:festou/src/features/splash/splash_page.dart';
 import 'package:festou/src/helpers/constants.dart';
+import 'package:festou/src/helpers/maps_android_setup.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
 Future<void> setupMain() async {
@@ -39,6 +40,7 @@ Future<void> setupMain() async {
     await FirebaseAuth.instance.useAuthEmulator('localhost', 9099);
   }
   await initializeDateFormatting('pt_BR', null);
+  await setupGoogleMapsAndroid();
 }
 
 Future<void> main() async {

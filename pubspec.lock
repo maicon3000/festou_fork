@@ -891,7 +891,7 @@ packages:
     source: hosted
     version: "2.6.1"
   google_maps_flutter_android:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: google_maps_flutter_android
       sha256: "0bcadb80eba39afda77dede89a6caafd3b68f2786b90491eceea4a01c3db181c"
@@ -907,7 +907,7 @@ packages:
     source: hosted
     version: "2.7.0"
   google_maps_flutter_platform_interface:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: google_maps_flutter_platform_interface
       sha256: "2bf21aa97edba4461282af5de693b354e589d09f695f7a6f80437d084a29687e"

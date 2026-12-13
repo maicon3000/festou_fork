@@ -48,6 +48,8 @@ dependencies:
   riverpod_annotation: ^2.1.1
   riverpod_generator: ^3.0.0-dev.2
   google_maps_flutter: ^2.5.0
+  google_maps_flutter_android: ^2.8.0
+  google_maps_flutter_platform_interface: ^2.7.1
   geocoding: ^3.0.0
   geolocator: ^12.0.0
   image_picker: ^1.0.4
